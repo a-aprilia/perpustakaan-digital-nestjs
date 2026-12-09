@@ -1,34 +1,30 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { MembersService } from './members.service';
-import { CreateMemberDto } from './dto/create-member.dto';
-import { UpdateMemberDto } from './dto/update-member.dto';
+import type { Member } from './entities/member.entity';
 
+/**
+ * MembersController
+ * Menangani HTTP request untuk resource /members.
+ */
 @Controller('members')
 export class MembersController {
   constructor(private readonly membersService: MembersService) {}
 
-  @Post()
-  create(@Body() createMemberDto: CreateMemberDto) {
-    return this.membersService.create(createMemberDto);
-  }
-
+  /** GET /members: daftar semua anggota */
   @Get()
-  findAll() {
+  findAll(): Member[] {
     return this.membersService.findAll();
   }
 
+  /** GET /members/:id: detail satu anggota */
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.membersService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number): Member {
+    return this.membersService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateMemberDto: UpdateMemberDto) {
-    return this.membersService.update(+id, updateMemberDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.membersService.remove(+id);
+  /** POST /members: daftarkan anggota baru */
+  @Post()
+  create(@Body() body: Omit<Member, 'id'>): Member {
+    return this.membersService.create(body);
   }
 }
